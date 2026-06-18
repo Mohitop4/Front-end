@@ -1,0 +1,393 @@
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import FancyBboxPatch, Circle
+import matplotlib.patches as mpatches
+
+# Set up the figure with a professional dark theme
+plt.style.use('dark_background')
+fig = plt.figure(figsize=(20, 28))
+fig.patch.set_facecolor('#0d1117')
+
+# Color palette
+colors = {
+    'primary': '#58a6ff',
+    'secondary': '#238636',
+    'accent': '#f0883e',
+    'danger': '#da3633',
+    'purple': '#a371f7',
+    'pink': '#db61a2',
+    'teal': '#39d0d8',
+    'yellow': '#d29922',
+    'text': '#c9d1d9',
+    'muted': '#8b949e',
+    'bg': '#161b22',
+    'border': '#30363d'
+}
+
+# ============================================
+# SLIDE 1: Title Slide
+# ============================================
+ax1 = fig.add_subplot(4, 2, 1)
+ax1.set_xlim(0, 10)
+ax1.set_ylim(0, 10)
+ax1.axis('off')
+ax1.set_facecolor('#0d1117')
+
+# Decorative elements
+for i in range(5):
+    circle = Circle((1 + i*2, 1 + i*1.5), 0.3, color=colors['primary'], alpha=0.1 + i*0.05)
+    ax1.add_patch(circle)
+
+# Title
+ax1.text(5, 7.5, 'NICHE CLOTHING BRANDS', fontsize=28, fontweight='bold', 
+         ha='center', va='center', color='white', 
+         bbox=dict(boxstyle='round,pad=0.3', facecolor='#21262d', edgecolor=colors['primary'], linewidth=2))
+
+ax1.text(5, 6.2, 'Margins, Advertising & Sales Report', fontsize=18, 
+         ha='center', va='center', color=colors['muted'])
+
+ax1.text(5, 4.8, '2026 Industry Analysis', fontsize=14, 
+         ha='center', va='center', color=colors['yellow'])
+
+# Key stats boxes
+stats = [
+    ('$14.8B', 'Sustainable Fashion Market', colors['secondary']),
+    ('55.3%', 'Median Gross Margin', colors['primary']),
+    ('6.7%', 'Median Operating Margin', colors['danger']),
+    ('25-40%', 'Online Return Rate', colors['accent'])
+]
+
+for i, (val, label, color) in enumerate(stats):
+    x = 1.5 + i * 2.2
+    rect = FancyBboxPatch((x-0.8, 2.5), 1.6, 1.2, boxstyle="round,pad=0.1", 
+                          facecolor='#21262d', edgecolor=color, linewidth=1.5)
+    ax1.add_patch(rect)
+    ax1.text(x, 3.3, val, fontsize=12, fontweight='bold', ha='center', va='center', color=color)
+    ax1.text(x, 2.8, label, fontsize=7, ha='center', va='center', color=colors['muted'])
+
+ax1.text(5, 0.5, 'Data Sources: SEC 10-K Filings, StoreGrowers, Polar Analytics, NRF, MHI Media (2026)', 
+         fontsize=8, ha='center', va='center', color=colors['muted'], style='italic')
+
+# ============================================
+# SLIDE 2: Gross vs Operating Margin Breakdown
+# ============================================
+ax2 = fig.add_subplot(4, 2, 2)
+ax2.set_facecolor('#161b22')
+
+companies = ['Lululemon', 'Ralph Lauren', 'Levi Strauss', 'Gap', 'Columbia', 'Under Armour', 'Warby Parker', 'FIGS']
+gross_margins = [56.6, 69.9, 61.7, 40.8, 50.5, 45.5, 54.0, 66.5]
+operating_margins = [19.9, 14.5, 10.8, 7.3, 6.1, -3.3, -0.6, 6.0]
+
+x = np.arange(len(companies))
+width = 0.35
+
+bars1 = ax2.bar(x - width/2, gross_margins, width, label='Gross Margin %', 
+                color=colors['primary'], alpha=0.85, edgecolor=colors['primary'], linewidth=1)
+bars2 = ax2.bar(x + width/2, operating_margins, width, label='Operating Margin %', 
+                color=colors['danger'], alpha=0.85, edgecolor=colors['danger'], linewidth=1)
+
+ax2.axhline(y=55.3, color=colors['yellow'], linestyle='--', linewidth=1.5, alpha=0.7, label='Median Gross (55.3%)')
+ax2.axhline(y=6.7, color=colors['accent'], linestyle='--', linewidth=1.5, alpha=0.7, label='Median Op (6.7%)')
+
+ax2.set_ylabel('Margin %', fontsize=11, color=colors['text'])
+ax2.set_title('Gross vs. Operating Margin: Public Apparel Comps (FY2025-2026)', 
+              fontsize=13, fontweight='bold', color='white', pad=15)
+ax2.set_xticks(x)
+ax2.set_xticklabels(companies, rotation=35, ha='right', fontsize=9, color=colors['muted'])
+ax2.legend(loc='upper right', fontsize=8, facecolor='#21262d', edgecolor=colors['border'])
+ax2.set_ylim(-10, 80)
+ax2.grid(axis='y', alpha=0.2, color=colors['border'])
+ax2.spines['top'].set_visible(False)
+ax2.spines['right'].set_visible(False)
+ax2.spines['left'].set_color(colors['border'])
+ax2.spines['bottom'].set_color(colors['border'])
+ax2.tick_params(colors=colors['muted'])
+
+# Add value labels on bars
+for bar in bars1:
+    height = bar.get_height()
+    ax2.annotate(f'{height:.1f}',
+                xy=(bar.get_x() + bar.get_width() / 2, height),
+                xytext=(0, 3), textcoords="offset points",
+                ha='center', va='bottom', fontsize=7, color=colors['primary'])
+
+for bar in bars2:
+    height = bar.get_height()
+    color = colors['danger'] if height >= 0 else '#ff7b72'
+    ax2.annotate(f'{height:.1f}',
+                xy=(bar.get_x() + bar.get_width() / 2, height),
+                xytext=(0, 3 if height >= 0 else -10), textcoords="offset points",
+                ha='center', va='bottom' if height >= 0 else 'top', fontsize=7, color=color)
+
+# ============================================
+# SLIDE 3: The Margin Leakage Funnel
+# ============================================
+ax3 = fig.add_subplot(4, 2, 3)
+ax3.set_xlim(0, 10)
+ax3.set_ylim(0, 10)
+ax3.axis('off')
+ax3.set_facecolor('#161b22')
+
+ax3.text(5, 9.5, 'THE MARGIN LEAKAGE FUNNEL', fontsize=16, fontweight='bold', 
+         ha='center', va='center', color='white')
+ax3.text(5, 8.8, 'How 55% Gross Margin Becomes ~7% Operating Profit', fontsize=11, 
+         ha='center', va='center', color=colors['muted'])
+
+# Funnel layers
+funnel_data = [
+    (9.5, 55.3, 'GROSS MARGIN', colors['primary'], 'Revenue - COGS'),
+    (7.5, 42.0, 'After Returns (25-40%)', colors['purple'], '-13 pts from returns'),
+    (5.5, 35.0, 'After Marketing (20-30%)', colors['accent'], '-7 pts from ads'),
+    (3.5, 20.0, 'After Fulfillment (9-13%)', colors['yellow'], '-15 pts from shipping'),
+    (1.5, 6.7, 'OPERATING MARGIN', colors['secondary'], 'What\'s left')
+]
+
+for y, val, label, color, subtext in funnel_data:
+    width = val / 8
+    rect = FancyBboxPatch((5 - width/2, y - 0.4), width, 0.8, 
+                          boxstyle="round,pad=0.05", facecolor=color, alpha=0.2,
+                          edgecolor=color, linewidth=2)
+    ax3.add_patch(rect)
+    ax3.text(5, y, f'{label}: {val}%', fontsize=10, fontweight='bold', 
+             ha='center', va='center', color=color)
+    ax3.text(5, y - 0.25, subtext, fontsize=8, ha='center', va='center', color=colors['muted'])
+
+# Arrows
+for i in range(len(funnel_data) - 1):
+    ax3.annotate('', xy=(5, funnel_data[i+1][0] + 0.45), xytext=(5, funnel_data[i][0] - 0.45),
+                arrowprops=dict(arrowstyle='->', color=colors['muted'], lw=1.5))
+
+ax3.text(5, 0.3, 'Returns are the #1 margin killer in apparel — highest of any retail category', 
+         fontsize=9, ha='center', va='center', color=colors['danger'], style='italic',
+         bbox=dict(boxstyle='round,pad=0.3', facecolor='#3d0d0d', edgecolor=colors['danger']))
+
+# ============================================
+# SLIDE 4: Unit Economics Dashboard
+# ============================================
+ax4 = fig.add_subplot(4, 2, 4)
+ax4.set_xlim(0, 10)
+ax4.set_ylim(0, 10)
+ax4.axis('off')
+ax4.set_facecolor('#161b22')
+
+ax4.text(5, 9.5, 'UNIT ECONOMICS DASHBOARD', fontsize=16, fontweight='bold', 
+         ha='center', va='center', color='white')
+ax4.text(5, 8.8, 'DTC Apparel Benchmarks 2026', fontsize=11, 
+         ha='center', va='center', color=colors['muted'])
+
+metrics = [
+    ('AOV', '$80 - $120', colors['primary'], 'Average Order Value'),
+    ('CAC', '$30 - $70', colors['danger'], 'Customer Acquisition Cost'),
+    ('12-Mo LTV', '~$218', colors['secondary'], 'Lifetime Value (StoreGrowers)'),
+    ('LTV:CAC', '2:1 to 3:1', colors['accent'], 'Target: ≥3:1 in margin $'),
+    ('Repeat Rate', '26%', colors['purple'], 'Repeat Purchase Rate'),
+    ('Orders/Cust', '1.8', colors['teal'], 'Orders per Customer'),
+    ('Return Rate', '25-40%', colors['pink'], 'Highest in e-commerce'),
+    ('Inv. Turns', '2-3x/yr', colors['yellow'], 'Healthy DTC target: 4-6x')
+]
+
+for i, (metric, value, color, desc) in enumerate(metrics):
+    row = i // 2
+    col = i % 2
+    x = 2.5 + col * 5
+    y = 7.2 - row * 1.8
+    
+    rect = FancyBboxPatch((x - 2.2, y - 0.6), 4.4, 1.2, 
+                          boxstyle="round,pad=0.1", facecolor='#21262d', 
+                          edgecolor=color, linewidth=1.5)
+    ax4.add_patch(rect)
+    ax4.text(x, y + 0.15, metric, fontsize=10, fontweight='bold', ha='center', va='center', color=color)
+    ax4.text(x, y - 0.15, value, fontsize=13, fontweight='bold', ha='center', va='center', color='white')
+    ax4.text(x, y - 0.4, desc, fontsize=7, ha='center', va='center', color=colors['muted'])
+
+ax4.text(5, 0.5, 'Key Rule: LTV:CAC must be ≥3:1 in MARGIN dollars, not revenue dollars', 
+         fontsize=9, ha='center', va='center', color=colors['yellow'], 
+         bbox=dict(boxstyle='round,pad=0.3', facecolor='#2d1b00', edgecolor=colors['yellow']))
+
+# ============================================
+# SLIDE 5: Marketing Spend by Stage
+# ============================================
+ax5 = fig.add_subplot(4, 2, 5)
+ax5.set_facecolor('#161b22')
+
+stages = ['Startup\n($0-500K)', 'Growth\n($500K-5M)', 'Established\n($5M-25M+)', 'Mature Public\n($100M+)']
+spend_low = [40, 25, 20, 5]
+spend_high = [60, 40, 30, 8]
+spend_mid = [(a+b)/2 for a, b in zip(spend_low, spend_high)]
+
+x = np.arange(len(stages))
+width = 0.5
+
+# Create gradient bars
+for i, (stage, low, high, mid) in enumerate(zip(stages, spend_low, spend_high, spend_mid)):
+    # Low to high range
+    ax5.bar(i, high - low, bottom=low, width=width, color=colors['primary'], alpha=0.3, 
+            edgecolor='none')
+    # Mid point
+    ax5.bar(i, 2, bottom=mid-1, width=width*0.6, color=colors['primary'], alpha=0.9,
+            edgecolor=colors['primary'], linewidth=2)
+    ax5.text(i, mid, f'{mid:.0f}%', ha='center', va='center', fontsize=10, 
+             fontweight='bold', color='white')
+
+ax5.set_ylabel('Marketing Spend % of Revenue', fontsize=11, color=colors['text'])
+ax5.set_title('DTC Marketing Spend by Brand Stage (2026)', fontsize=13, fontweight='bold', 
+              color='white', pad=15)
+ax5.set_xticks(x)
+ax5.set_xticklabels(stages, fontsize=9, color=colors['muted'])
+ax5.set_ylim(0, 70)
+ax5.grid(axis='y', alpha=0.2, color=colors['border'])
+ax5.spines['top'].set_visible(False)
+ax5.spines['right'].set_visible(False)
+ax5.spines['left'].set_color(colors['border'])
+ax5.spines['bottom'].set_color(colors['border'])
+ax5.tick_params(colors=colors['muted'])
+
+# Add annotation
+ax5.annotate('Apparel holds high\n(14-30% avg)', xy=(1, 32), xytext=(1.5, 50),
+            arrowprops=dict(arrowstyle='->', color=colors['accent'], lw=1.5),
+            fontsize=9, color=colors['accent'], ha='center')
+
+# ============================================
+# SLIDE 6: Channel Allocation & ROAS
+# ============================================
+ax6 = fig.add_subplot(4, 2, 6)
+ax6.set_xlim(0, 10)
+ax6.set_ylim(0, 10)
+ax6.axis('off')
+ax6.set_facecolor('#161b22')
+
+ax6.text(5, 9.5, 'CHANNEL ALLOCATION & ROAS', fontsize=16, fontweight='bold', 
+         ha='center', va='center', color='white')
+ax6.text(5, 8.8, 'Fashion & Apparel DTC Benchmarks', fontsize=11, 
+         ha='center', va='center', color=colors['muted'])
+
+channels = [
+    ('Meta Ads', '40-45%', colors['primary'], 'ROAS: 2.8-3.8x', 'CPC: $0.75-1.50'),
+    ('Google Shopping', '25-30%', colors['secondary'], 'ROAS: 3.2-4.0x', 'CPC: $0.40-2.50'),
+    ('TikTok/Pinterest', '15-20%', colors['accent'], 'ROAS: 2.5-3.5x', 'CPA: $15-35'),
+    ('Email/SMS', '8-12%', colors['purple'], 'ROI: 36:1', 'Retention engine'),
+    ('Creative Production', '15-20%', colors['pink'], 'Enables all channels', '15-25 pieces/mo'),
+]
+
+for i, (channel, alloc, color, roas, detail) in enumerate(channels):
+    y = 7.8 - i * 1.5
+    
+    # Allocation bar
+    bar_width = float(alloc.split('-')[0].replace('%', '')) / 5
+    rect = FancyBboxPatch((1, y - 0.35), bar_width, 0.7, 
+                          boxstyle="round,pad=0.05", facecolor=color, alpha=0.3,
+                          edgecolor=color, linewidth=2)
+    ax6.add_patch(rect)
+    
+    ax6.text(1.2, y, channel, fontsize=11, fontweight='bold', ha='left', va='center', color=color)
+    ax6.text(4.5, y, alloc, fontsize=11, fontweight='bold', ha='left', va='center', color='white')
+    ax6.text(6.5, y + 0.15, roas, fontsize=9, ha='left', va='center', color=colors['yellow'])
+    ax6.text(6.5, y - 0.2, detail, fontsize=8, ha='left', va='center', color=colors['muted'])
+
+ax6.text(5, 0.8, 'Apparel ROAS is lower than other categories due to high return rates (15-25%)', 
+         fontsize=9, ha='center', va='center', color=colors['danger'], style='italic',
+         bbox=dict(boxstyle='round,pad=0.3', facecolor='#3d0d0d', edgecolor=colors['danger']))
+
+ax6.text(5, 0.2, 'Industry Avg ROAS: 2.87:1  |  Good: 4:1+  |  Best-in-Class: 5:1+', 
+         fontsize=9, ha='center', va='center', color=colors['muted'])
+
+# ============================================
+# SLIDE 7: Sustainable Fashion Market
+# ============================================
+ax7 = fig.add_subplot(4, 2, 7)
+ax7.set_facecolor('#161b22')
+
+regions = ['Europe', 'North America', 'Asia Pacific', 'Middle East & Africa', 'Latin America']
+market_share = [34.2, 29.1, 22.7, 7.6, 6.4]
+cagr = [10.4, 10.4, 13.8, 12.1, 10.4]
+
+# Create horizontal bar chart
+y_pos = np.arange(len(regions))
+bars = ax7.barh(y_pos, market_share, color=[colors['primary'], colors['secondary'], 
+                                             colors['accent'], colors['purple'], colors['pink']], 
+                alpha=0.85, edgecolor='white', linewidth=0.5, height=0.6)
+
+ax7.set_yticks(y_pos)
+ax7.set_yticklabels(regions, fontsize=10, color=colors['muted'])
+ax7.set_xlabel('Market Share % (2025)', fontsize=11, color=colors['text'])
+ax7.set_title('Sustainable Fashion Market by Region (2025)', fontsize=13, fontweight='bold', 
+              color='white', pad=15)
+ax7.set_xlim(0, 45)
+ax7.grid(axis='x', alpha=0.2, color=colors['border'])
+ax7.spines['top'].set_visible(False)
+ax7.spines['right'].set_visible(False)
+ax7.spines['left'].set_color(colors['border'])
+ax7.spines['bottom'].set_color(colors['border'])
+ax7.tick_params(colors=colors['muted'])
+
+# Add value labels and CAGR
+for i, (bar, c) in enumerate(zip(bars, cagr)):
+    width = bar.get_width()
+    ax7.text(width + 1, bar.get_y() + bar.get_height()/2, 
+             f'{width:.1f}%', ha='left', va='center', fontsize=10, fontweight='bold', color='white')
+    ax7.text(width + 8, bar.get_y() + bar.get_height()/2, 
+             f'CAGR: {c:.1f}%', ha='left', va='center', fontsize=8, color=colors['yellow'])
+
+# Add market size annotation
+ax7.text(22, -0.8, 'Global Market: $14.8B (2025) → $39.6B (2034) | CAGR: 11.5%', 
+         fontsize=10, ha='center', va='center', color=colors['secondary'], fontweight='bold',
+         bbox=dict(boxstyle='round,pad=0.3', facecolor='#0d2818', edgecolor=colors['secondary']))
+
+# ============================================
+# SLIDE 8: Key Takeaways & Action Plan
+# ============================================
+ax8 = fig.add_subplot(4, 2, 8)
+ax8.set_xlim(0, 10)
+ax8.set_ylim(0, 10)
+ax8.axis('off')
+ax8.set_facecolor('#161b22')
+
+ax8.text(5, 9.5, 'KEY TAKEAWAYS & STRATEGIC ACTIONS', fontsize=16, fontweight='bold', 
+         ha='center', va='center', color='white')
+
+insights = [
+    ('1. GROSS MARGIN IS NOT ENOUGH', 
+     '55% gross looks healthy, but ~48 points leak before operating profit.\nReturns, CAC, and fulfillment are the hidden killers.',
+     colors['danger']),
+    ('2. RETURNS DESTROY PROFITABILITY', 
+     '25-40% return rate (highest in e-commerce) can drag 55% gross down to ~42%.\nFit tech, sizing guides, and quality control are essential investments.',
+     colors['accent']),
+    ('3. CAC INFLATION IS REAL', 
+     'Blended CAC is $30-70. Post-iOS14, Meta efficiency dropped significantly.\nBrands that diversified channels and built email lists survived better.',
+     colors['primary']),
+    ('4. RETENTION > ACQUISITION', 
+     'Top-quartile brands get 60%+ revenue from repeat customers.\nEmail/SMS ROI is 36:1 — the highest-leverage channel in apparel.',
+     colors['secondary']),
+    ('5. SUSTAINABLE FASHION IS THE FASTEST-GROWING NICHE', 
+     '$14.8B market growing at 11.5% CAGR. Premium pricing (+15-35%) is accepted.\nGreenwashing risk is high — 53% of claims are misleading.',
+     colors['purple']),
+    ('6. CREATIVE IS THE NEW MOAT', 
+     'Top performers invest 15-20% of marketing budget in creative production.\n15-25 content pieces/month is the new standard for Meta/TikTok.',
+     colors['pink']),
+]
+
+for i, (title, body, color) in enumerate(insights):
+    y = 8.2 - i * 1.4
+    
+    # Number circle
+    circle = Circle((0.6, y), 0.25, color=color, alpha=0.3)
+    ax8.add_patch(circle)
+    ax8.text(0.6, y, str(i+1), fontsize=10, fontweight='bold', ha='center', va='center', color=color)
+    
+    # Text
+    ax8.text(1.2, y + 0.2, title, fontsize=10, fontweight='bold', ha='left', va='center', color=color)
+    ax8.text(1.2, y - 0.25, body, fontsize=8, ha='left', va='center', color=colors['muted'])
+
+# Bottom action box
+rect = FancyBboxPatch((1, 0.3), 8, 0.8, boxstyle="round,pad=0.1", 
+                      facecolor='#21262d', edgecolor=colors['yellow'], linewidth=2)
+ax8.add_patch(rect)
+ax8.text(5, 0.7, 'BOTTOM LINE: Structure before scale. Fix unit economics, then grow.\nA brand at 1% operating margin turned to 12.8% by cutting waste, not by selling more.',
+         fontsize=9, ha='center', va='center', color=colors['yellow'], fontweight='bold')
+
+plt.tight_layout(pad=2.0)
+plt.savefig('/mnt/agents/output/niche_clothing_report.png', dpi=150, bbox_inches='tight', 
+            facecolor='#0d1117', edgecolor='none')
+plt.show()
+print("Report saved successfully!")
